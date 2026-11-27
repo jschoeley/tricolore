@@ -6,16 +6,20 @@ knitr::opts_chunk$set(
   fig.width = 6, fig.height = 6
 )
 
+
 ## -----------------------------------------------------------------------------
 library(tricolore)
+
 
 ## -----------------------------------------------------------------------------
 # color-code the data set and generate a color-key
 tric <- Tricolore(euro_example, p1 = 'ed_0to2', p2 = 'ed_3to4', p3 = 'ed_5to8')
 
+
 ## -----------------------------------------------------------------------------
 # add the vector of colors to the `euro_example` data
 euro_example$rgb <- tric$rgb
+
 
 ## -----------------------------------------------------------------------------
 library(ggplot2)
@@ -30,13 +34,14 @@ plot_educ <-
 
 plot_educ 
 
+
 ## -----------------------------------------------------------------------------
-library(ggtern)
 plot_educ +
   annotation_custom(
     ggplotGrob(tric$key),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   )
+
 
 ## -----------------------------------------------------------------------------
 plot_educ <-
@@ -44,10 +49,11 @@ plot_educ <-
   annotation_custom(
     ggplotGrob(tric$key +
                  theme(plot.background = element_rect(fill = NA, color = NA)) +
-                 labs(L = '0-2', T = '3-4', R = '5-8')),
+                 labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   )
 plot_educ
+
 
 ## -----------------------------------------------------------------------------
 plot_educ +
@@ -58,6 +64,7 @@ plot_educ +
       subtitle = 'Regional distribution of ISCED education levels for people aged 25-64 in 2016.'
   )
 
+
 ## -----------------------------------------------------------------------------
 # color-code the data set and generate a color-key
 tric <- Tricolore(euro_example, p1 = 'ed_0to2', p2 = 'ed_3to4', p3 = 'ed_5to8',
@@ -65,6 +72,7 @@ tric <- Tricolore(euro_example, p1 = 'ed_0to2', p2 = 'ed_3to4', p3 = 'ed_5to8',
 
 # add the vector of colors to the `euro_example` data
 euro_example$rgb <- tric$rgb
+
 
 ## -----------------------------------------------------------------------------
 library(sf)
@@ -76,6 +84,7 @@ euro_example %>%
   addPolygons(smoothFactor = 0.1, weight = 0,
               fillColor = euro_example$rgb,
               fillOpacity = 1)
+
 
 ## -----------------------------------------------------------------------------
 euro_example %>%
@@ -100,6 +109,7 @@ euro_example %>%
                 )
   )
 
+
 ## -----------------------------------------------------------------------------
 makePlotURI <- function(expr, width, height, ...) {
   pngFile <- shiny::plotPNG(function() { expr }, width = width, height = height, ...)
@@ -112,7 +122,7 @@ makePlotURI <- function(expr, width, height, ...) {
 legend_symbol <- makePlotURI({
   print(tric$key +
           theme(plot.background = element_rect(fill = NA, color = NA)) +
-          labs(L = '0-2', T = '3-4', R = '5-8'))
+          labs(x = '0-2', y = '3-4', z = '5-8'))
 }, 200, 200, bg = "transparent")
 
 df <- data.frame(

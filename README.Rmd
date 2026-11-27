@@ -96,10 +96,9 @@ plot_educ <-
 plot_educ
 ```
 
-Using `annotation_custom()` and `ggplotGrob` we can add the color key produced by `Tricolore()` to the map. Internally, the color key is produced with the [`ggtern`](http://www.ggtern.com/) package. In order for it to render correctly we need to load `ggtern` *after* loading `ggplot2`. Don't worry, the `ggplot2` functions still work.
+Using `annotation_custom()` and `ggplotGrob()` we can add the color key produced by `Tricolore()` to the map. The color key is a regular `ggplot2` plot drawn with `coord_ternary()`, the ternary coordinate system that ships with `tricolore`.
 
 ```{r}
-library(ggtern)
 plot_educ +
   annotation_custom(
     ggplotGrob(tric_educ$key),
@@ -115,7 +114,7 @@ plot_educ <-
   annotation_custom(
     ggplotGrob(
       tric_educ$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   )
 plot_educ
@@ -149,7 +148,7 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_educ_disc$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -173,7 +172,7 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_educ_disc$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -198,7 +197,7 @@ ggplot(euro_example) +
   scale_fill_identity() +
   annotation_custom(
     ggplotGrob(tric_lf_non_centered$key +
-                 labs(L = '% Primary', T = '% Secondary', R = '% Tertiary')),
+                 labs(x = '% Primary', y = '% Secondary', z = '% Tertiary')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -226,13 +225,30 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_lf_centered$key +
-        labs(L = '% Primary', T = '% Secondary', R = '% Tertiary')),
+        labs(x = '% Primary', y = '% Secondary', z = '% Tertiary')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
   coord_sf(datum = NA) +
   labs(title = 'European inequalities in labor force composition',
        subtitle = 'Regional distribution of labor force across the three sectors in 2016.')
+```
+
+Ternary plots with `coord_ternary()`
+------------------------------------
+
+The color keys are built with `coord_ternary()`, a ternary coordinate system for `ggplot2`. You can use it for ternary plots of your own. Map the three parts of a composition to `x`, `y` and `z`, then add standard `ggplot2` layers. Axis breaks and labels for `x` and `y` come from the usual position scales, and axis titles come from `labs()`.
+
+```{r fig.width = 6, fig.height = 6}
+library(ggplot2)
+
+ggplot(euro_example, aes(x = ed_0to2, y = ed_3to4, z = ed_5to8)) +
+  geom_point(alpha = 0.5) +
+  geom_ternary_intercept(x = 1/3, y = 1/3, z = 1/3, linetype = 'dashed') +
+  scale_x_continuous(labels = scales::label_percent()) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  coord_ternary(z_labels = scales::label_percent()) +
+  labs(x = 'Lower secondary or less', y = 'Upper secondary', z = 'Tertiary')
 ```
 
 Contributing
