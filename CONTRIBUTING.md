@@ -13,7 +13,7 @@ The goal of this guide is to help you contribute to `tricolore` as quickly and a
 Before you file an issue:
 
 1. Check that you're using the latest version of `tricolore`. It's quite possible that the problem you're experiencing has already been fixed.
-2. Check that the issue belongs in `tricolore`. Much functionality now lives in separate packages (e.g. `ggtern`).
+2. Check that the issue belongs in `tricolore` rather than an upstream package (e.g. `ggplot2`).
 3. Spend a few minutes looking at the existing issues. It's possible that your issue has already been filed. But it's almost always better to open a new issue instead of commenting on an existing issue. The only exception is that you are confident that your issue is identical to an existing problem, and your contribution will help us better understand the general case. It's generally a bad idea to comment on a closed issue or a commit. Those comments don't show up in the issue tracker and are easily misplaced.
 
 When filing an issue, the most important thing is to include a minimal reproducible example so that we can quickly verify the problem, and then figure out how to fix it. There are three things you need to include to make your example reproducible: required packages, data, code.

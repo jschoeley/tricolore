@@ -5,11 +5,11 @@ bibentry(
   author = c(person('Jonas', 'Schöley', role = c('aut', 'cre')), person('Ilya', 'Kashnitsky', role = 'aut')),
   title = 'tricolore. A flexible color scale for ternary compositions',
   journal = 'CRAN',
-  year = '2025',
-  note = 'Version 1.2.6',
+  year = '2026',
+  note = 'Version 2.0.0',
   url = 'https://cran.r-project.org/package=tricolore',
-  textVersion = 'J. Schöley and I. Kashnitsky (2024). tricolore: A flexible
-  color scale for ternary compositions. Version 1.2.4.  CRAN. URL https://cran.r-project.org/package=tricolore'
+  textVersion = 'J. Schöley and I. Kashnitsky (2026). tricolore: A flexible
+  color scale for ternary compositions. Version 2.0.0. CRAN. URL https://cran.r-project.org/package=tricolore'
 )
 
 bibentry(

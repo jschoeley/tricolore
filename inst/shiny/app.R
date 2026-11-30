@@ -1,6 +1,6 @@
 library(shiny)
 library(sf)
-library(ggtern)
+library(ggplot2)
 library(tricolore)
 
 # UI ----------------------------------------------------------------------
@@ -61,7 +61,7 @@ ui <- fluidPage(
 
 # Server ------------------------------------------------------------------
 
-server <- function(input, output) {
+server <- function(input, output, session) {
 
   output$call <- renderText({
     paste0(
@@ -148,9 +148,8 @@ server <- function(input, output) {
       theme(
         plot.background = element_blank(),
         plot.subtitle = element_text(size = 8),
-        panel.background = element_blank(),
-        tern.plot.background = element_blank(),
-        tern.panel.background = element_blank(),
+        plot.title.position = 'plot',
+        panel.background = element_blank()
       )
 
     # merge data and map

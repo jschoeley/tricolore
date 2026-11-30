@@ -1,3 +1,45 @@
+# tricolore 2.0.0
+
+## Breaking changes
+
+* tricolore no longer depends on ggtern. Color keys are now regular ggplot2
+  plots drawn with the new `coord_ternary()`, so you no longer need to load
+  ggtern after ggplot2 for keys to render. Code that modified keys with
+  ggtern-specific syntax needs updating:
+
+  * `labs(L = , T = , R = )` becomes `labs(x = , y = , z = )`.
+  * `tern.*` theme elements become their standard ggplot2 counterparts
+    (`panel.background`, `axis.text.x`, `axis.ticks.y`, ...). The z axis uses
+    the new `tricolore.axis.*.z` and `tricolore.panel.grid.major.z` elements.
+    See `?coord_ternary` for the full list.
+
+* tricolore now requires R >= 4.1 and ggplot2 >= 4.0.0.
+
+* shiny moved from Imports to Suggests. `DemoTricolore()` asks you to install
+  it if needed.
+
+## New features
+
+* `coord_ternary()` (and its ggproto class `CoordTernary`) is a new ternary
+  coordinate system for ggplot2. Map the three shares of a composition to `x`,
+  `y` and `z` and use any standard geom. It supports zooming with `limits`,
+  axis breaks and labels via the usual `x` and `y` scales, `labs(z = )`,
+  facets and theming via standard theme elements.
+
+* `geom_ternary_intercept()` (and its ggproto class `GeomTernaryIntercept`)
+  draws lines of constant share, e.g. to mark a centre composition.
+
+## Minor improvements
+
+* `Tricolore()` and `TricoloreSextant()` give clearer error messages for
+  invalid arguments. `center` is now checked with a numerical tolerance, so
+  compositions that sum to 1 up to floating point error are accepted.
+
+* `Tricolore()` and `TricoloreSextant()` with `crop = TRUE` now clip the key
+  exactly to the cropped triangle.
+
+* `euro_basemap` was rebuilt without stray ggtern theme elements.
+
 # tricolore 1.2.6
 
 * establish compatibility with ggplot/ggtern 4.0.0

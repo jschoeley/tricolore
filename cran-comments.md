@@ -1,30 +1,12 @@
-This submission fixes CRAN check ERRORs which arose due to the 4.0.0 update of the ggtern import and were ultimately related to the ggplot 4.0.0 version update.
+This release (2.0.0) drops the `ggtern` dependency and implements a native ternary coordinate system (`coord_ternary()`) and reference line layer (`geom_ternary_intercept()`) for `ggplot2` (>= 4.0.0).
 
 ## Test environments
 
-* Linux Mint 21.3, R 4.5.2
-* macOS 15.7.2, R 4.5.2
-* Microsoft Windows Server 2025 10.0.26100, R 4.5.2
-* Ubuntu 24.04.3, R devel
-* Ubuntu 24.04.3, R 4.5.2
-* Ubuntu 24.04.3, R 4.4.3 
+* local Windows 10 x64, R 4.6.2
+* macOS (on GitHub Actions), R release
+* Windows (on GitHub Actions), R release
+* Ubuntu 24.04 (on GitHub Actions), R devel, R release, R oldrel-1
 
 ## R CMD check results
 
 > 0 errors ✔ | 0 warnings ✔ | 0 notes ✔
-
-## Test results
-
-> [ FAIL 0 | WARN 0 | SKIP 0 | PASS 39 ]
-
-## CRAN maintainer comments
-
-- FIXED invalid URLs
-
-> Found the following (possibly) invalid URLs:
-> https://ec.europa.eu/eurostat/web/gisco/geodata/reference-data/administrative-units-statistical-units/
-> 
-> Please fix and resubmit.
-> 
-> Best,
-> Uwe Ligges

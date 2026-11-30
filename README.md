@@ -1,4 +1,4 @@
-<img src="inst/figures/tricolore.png" align="right" width="150" height="174" />tricolore. A flexible color scale for ternary compositions
+tricolore. A flexible color scale for ternary compositions
 ================
 
 Jonas Schöley
@@ -54,7 +54,7 @@ colors_and_legend <- Tricolore(P, 'V1', 'V2', 'V3')
 head(colors_and_legend$rgb)
 ```
 
-    ## [1] "#727272" "#4AA0BB" "#6E8E72" "#BC8C67" "#37A789" "#A48AC6"
+    ## [1] "#727272" "#AF9B47" "#7A86A1" "#AF9B47" "#6E8E72" "#A37D7D"
 
 ``` r
 colors_and_legend$key
@@ -133,14 +133,12 @@ plot_educ
 
 ![](README_files/figure-gfm/unnamed-chunk-6-1.png)<!-- -->
 
-Using `annotation_custom()` and `ggplotGrob` we can add the color key
-produced by `Tricolore()` to the map. Internally, the color key is
-produced with the [`ggtern`](http://www.ggtern.com/) package. In order
-for it to render correctly we need to load `ggtern` *after* loading
-`ggplot2`. Don’t worry, the `ggplot2` functions still work.
+Using `annotation_custom()` and `ggplotGrob()` we can add the color key
+produced by `Tricolore()` to the map. The color key is a regular
+`ggplot2` plot drawn with `coord_ternary()`, the ternary coordinate
+system that ships with `tricolore`.
 
 ``` r
-library(ggtern)
 plot_educ +
   annotation_custom(
     ggplotGrob(tric_educ$key),
@@ -159,7 +157,7 @@ plot_educ <-
   annotation_custom(
     ggplotGrob(
       tric_educ$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   )
 plot_educ
@@ -198,7 +196,7 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_educ_disc$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -226,7 +224,7 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_educ_disc$key +
-        labs(L = '0-2', T = '3-4', R = '5-8')),
+        labs(x = '0-2', y = '3-4', z = '5-8')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -261,7 +259,7 @@ ggplot(euro_example) +
   scale_fill_identity() +
   annotation_custom(
     ggplotGrob(tric_lf_non_centered$key +
-                 labs(L = '% Primary', T = '% Secondary', R = '% Tertiary')),
+                 labs(x = '% Primary', y = '% Secondary', z = '% Tertiary')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -307,7 +305,7 @@ ggplot(euro_example) +
   annotation_custom(
     ggplotGrob(
       tric_lf_centered$key +
-        labs(L = '% Primary', T = '% Secondary', R = '% Tertiary')),
+        labs(x = '% Primary', y = '% Secondary', z = '% Tertiary')),
     xmin = 55e5, xmax = 75e5, ymin = 8e5, ymax = 80e5
   ) +
   theme_void() +
@@ -317,6 +315,28 @@ ggplot(euro_example) +
 ```
 
 ![](README_files/figure-gfm/unnamed-chunk-13-1.png)<!-- -->
+
+## Ternary plots with `coord_ternary()`
+
+The color keys are built with `coord_ternary()`, a ternary coordinate
+system for `ggplot2`. You can use it for ternary plots of your own. Map
+the three parts of a composition to `x`, `y` and `z`, then add standard
+`ggplot2` layers. Axis breaks and labels for `x` and `y` come from the
+usual position scales, and axis titles come from `labs()`.
+
+``` r
+library(ggplot2)
+
+ggplot(euro_example, aes(x = ed_0to2, y = ed_3to4, z = ed_5to8)) +
+  geom_point(alpha = 0.5) +
+  geom_ternary_intercept(x = 1/3, y = 1/3, z = 1/3, linetype = 'dashed') +
+  scale_x_continuous(labels = scales::label_percent()) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  coord_ternary(z_labels = scales::label_percent()) +
+  labs(x = 'Lower secondary or less', y = 'Upper secondary', z = 'Tertiary')
+```
+
+![](README_files/figure-gfm/unnamed-chunk-14-1.png)<!-- -->
 
 ## Contributing
 

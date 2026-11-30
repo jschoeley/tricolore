@@ -2,7 +2,7 @@
 % Please edit documentation in R/tricolore.R
 \name{Tricolore}
 \alias{Tricolore}
-\title{Ternary Balance Color Scale}
+\title{Ternary balance color scale}
 \usage{
 Tricolore(
   df,
@@ -27,21 +27,15 @@ Tricolore(
 \arguments{
 \item{df}{Data frame of compositional data.}
 
-\item{p1}{Column name for variable in df giving first proportion
-of ternary composition (string).}
+\item{p1, p2, p3}{Column names of the variables in \code{df} giving the first,
+second and third proportion of the ternary composition (strings).}
 
-\item{p2}{Column name for variable in df giving second proportion
-of ternary composition (string).}
+\item{center}{Ternary coordinates of the color scale center
+(default \code{c(1/3, 1/3, 1/3)}). \code{NA} puts the center over the
+compositional mean of the data.}
 
-\item{p3}{Column name for variable in df giving third proportion
-of ternary composition (string).}
-
-\item{center}{Ternary coordinates of the color scale center.
-(default = 1/3,1/3,1/3). NA puts center over the compositional
-mean of the data.}
-
-\item{breaks}{Number of per-axis breaks in the discrete color scale.
-An integer >1. Values above 99 imply no discretization.}
+\item{breaks}{Number of per-axis breaks in the discrete color scale. An
+integer > 1. Values above 99 imply no discretization.}
 
 \item{hue}{Primary hue of the first ternary element (0 to 1).}
 
@@ -51,29 +45,32 @@ An integer >1. Values above 99 imply no discretization.}
 
 \item{contrast}{Lightness contrast of the color scale (0 to 1).}
 
-\item{spread}{The spread of the color scale. Choose values > 1 to focus the
+\item{spread}{Spread of the color scale. Choose values > 1 to focus the
 color scale on the center.}
 
-\item{legend}{Should a legend be returned along with the colors? (default=TRUE)}
+\item{legend}{Should a legend be returned along with the colors?}
 
-\item{show_data}{Should the data be shown on the legend? (default=TRUE)}
+\item{show_data}{Should the data be shown on the legend?}
 
-\item{show_center}{Should the center be shown on the legend?
-(default=FALSE if center is at c(1/3, 1/3, 1/3), otherwise TRUE)}
+\item{show_center}{Should the center be shown on the legend? By default
+\code{FALSE} if \code{center} is \code{c(1/3, 1/3, 1/3)}, otherwise \code{TRUE}.}
 
-\item{label_as}{"pct" for percent-share labels or "pct_diff" for
-percent-point-difference from center labels.
-(default='pct' if center is at c(1/3, 1/3, 1/3), otherwise 'pct_diff')}
+\item{label_as}{\code{"pct"} for percent-share labels or \code{"pct_diff"} for
+percent-point-difference from center labels. By default \code{"pct"} if
+\code{center} is \code{c(1/3, 1/3, 1/3)}, otherwise \code{"pct_diff"}.}
 
-\item{crop}{Should the legend be cropped to the data? (default=FALSE)}
+\item{crop}{Should the legend be cropped to the data?}
 
-\item{input_validation}{Should the function arguments be validated? (default=TRUE)}
+\item{input_validation}{Should the function arguments be validated?}
 }
 \value{
 \itemize{
-\item legend=FALSE: A vector of rgbs hex-codes representing the ternary balance
-scheme colors.
-\item legend=TRUE: A list with elements "rgb" and "key".
+\item \code{legend = FALSE}: a character vector of hex-srgb codes of the ternary
+balance scheme colors.
+\item \code{legend = TRUE}: a list with elements \code{rgb}, the vector of colors, and
+\code{key}, the color key as a ggplot drawn with \code{\link[=coord_ternary]{coord_ternary()}}. The key
+can be modified like any ggplot, e.g. with \code{labs(x = , y = , z = )} or
+\code{\link[ggplot2:theme]{ggplot2::theme()}}.
 }
 }
 \description{
@@ -82,6 +79,15 @@ return a color key.
 }
 \examples{
 P <- as.data.frame(prop.table(matrix(runif(3^6), ncol = 3), 1))
-Tricolore(P, 'V1', 'V2', 'V3')
+tric <- Tricolore(P, "V1", "V2", "V3")
+head(tric$rgb)
+tric$key
 
+# customize the key
+tric$key + ggplot2::labs(x = "Share 1", y = "Share 2", z = "Share 3")
 }
+\seealso{
+Other color scales:
+\code{\link[=TricoloreSextant]{TricoloreSextant()}}
+}
+\concept{color scales}
