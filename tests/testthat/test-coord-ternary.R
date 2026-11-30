@@ -26,18 +26,53 @@ test_that("compositions are closed and z defaults to 1 - x - y", {
   expect_equal(expected$y, c(0.3, 0.1))
 })
 
-test_that("limits zoom into the sub-triangle", {
+test_that("limits zoom into the sub-triangle and filter out-of-bounds points", {
   df <- data.frame(
-    a = c(0.6, 0.2, 0.2),
-    b = c(0.2, 0.6, 0.2),
-    c = c(0.2, 0.2, 0.6)
+    a = c(0.6, 0.2, 0.2, 0.05),
+    b = c(0.2, 0.6, 0.2, 0.50),
+    c = c(0.2, 0.2, 0.6, 0.45)
   )
   p <- ggplot2::ggplot(df, ggplot2::aes(a, b, z = c)) +
     ggplot2::geom_point() +
     coord_ternary(limits = c(0.2, 0.2, 0.2))
-  out <- ternary_positions(p)
-  expect_equal(out$x, c(0, 0.5, 1))
-  expect_equal(out$y, c(0, 1, 0))
+  expect_no_warning(out <- ternary_positions(p))
+  expect_equal(out$x, c(0, 0.5, 1, NA))
+  expect_equal(out$y, c(0, 1, 0, NA))
+})
+
+test_that("tiles, rectangles, and segments work when z is mapped", {
+  df <- data.frame(a = 0.3, b = 0.3, c = 0.4)
+  tile_z <- ggplot2::ggplot(df, ggplot2::aes(a, b, z = c)) +
+    ggplot2::geom_tile(width = 0.1, height = 0.1) +
+    coord_ternary()
+  tile_unclosed <- ggplot2::ggplot(df * 10, ggplot2::aes(a, b, z = c)) +
+    ggplot2::geom_tile(width = 0.1, height = 0.1) +
+    coord_ternary()
+  tile_xy <- ggplot2::ggplot(df, ggplot2::aes(a, b)) +
+    ggplot2::geom_tile(width = 0.1, height = 0.1) +
+    coord_ternary()
+
+  g_z <- ggplot2::layer_grob(tile_z)[[1]]
+  g_unclosed <- ggplot2::layer_grob(tile_unclosed)[[1]]
+  g_xy <- ggplot2::layer_grob(tile_xy)[[1]]
+  expect_equal(as.numeric(g_z$x), c(0.575, 0.475, 0.525, 0.625))
+  expect_equal(as.numeric(g_z$y), c(0.35, 0.35, 0.25, 0.25))
+  expect_equal(as.numeric(g_unclosed$x), as.numeric(g_xy$x))
+  expect_equal(as.numeric(g_unclosed$y), as.numeric(g_xy$y))
+
+  seg_df <- data.frame(a = 0.2, b = 0.3, c = 0.5, a2 = 0.5, b2 = 0.1)
+  seg_z <- ggplot2::ggplot(seg_df, ggplot2::aes(a, b, z = c)) +
+    ggplot2::geom_segment(ggplot2::aes(xend = a2, yend = b2)) +
+    coord_ternary()
+  seg_xy <- ggplot2::ggplot(seg_df, ggplot2::aes(a, b)) +
+    ggplot2::geom_segment(ggplot2::aes(xend = a2, yend = b2)) +
+    coord_ternary()
+  gs_z <- ggplot2::layer_grob(seg_z)[[1]]
+  gs_xy <- ggplot2::layer_grob(seg_xy)[[1]]
+  expect_equal(as.numeric(gs_z$x), c(0.65, 0.45))
+  expect_equal(as.numeric(gs_z$y), c(0.3, 0.1))
+  expect_equal(as.numeric(gs_z$x), as.numeric(gs_xy$x))
+  expect_equal(as.numeric(gs_z$y), as.numeric(gs_xy$y))
 })
 
 test_that("invalid compositions are removed with a warning", {

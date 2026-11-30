@@ -83,7 +83,8 @@ BasicKey <- function(legend_surface, limits, brklab, show_center, center, lwd) {
       z_labels = brklab[["labels"]][["p3"]]
     ) +
     center_lines +
-    theme_classic()
+    theme_classic() +
+    theme(plot.title.position = "plot")
 }
 
 # Ternary balance scheme key. Arguments as in ColorMapTricolore(), plus

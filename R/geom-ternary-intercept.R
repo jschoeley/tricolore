@@ -84,9 +84,20 @@ GeomTernaryIntercept <- ggproto(
     na.rm = FALSE
   ) {
     lower <- panel_params$ternary$lower %||% c(0, 0, 0)
+    upper <- 1 - (sum(lower) - lower)
     data <- data[!is.na(data$share), , drop = FALSE]
     segments <- lapply(split(data, data$share), function(d) {
-      ends <- ternary_gridline_shares(d$share[1], d$intercept, lower)
+      axis <- d$share[1]
+      i <- ternary_index[[axis]]
+      keep <- !is.na(d$intercept) &
+        d$intercept >= lower[i] - ternary_tol &
+        d$intercept <= upper[i] + ternary_tol
+      d <- d[keep, , drop = FALSE]
+      if (nrow(d) == 0) {
+        return(NULL)
+      }
+      v <- pmin(pmax(d$intercept, lower[i]), upper[i])
+      ends <- ternary_gridline_shares(axis, v, lower)
       d$x <- ends$start[, 1]
       d$y <- ends$start[, 2]
       d$xend <- ends$end[, 1]
@@ -94,6 +105,9 @@ GeomTernaryIntercept <- ggproto(
       d
     })
     segments <- do.call(rbind, unname(segments))
+    if (is.null(segments) || nrow(segments) == 0) {
+      return(zeroGrob())
+    }
     segments$share <- segments$intercept <- NULL
     GeomSegment$draw_panel(segments, panel_params, coord, lineend = lineend)
   }

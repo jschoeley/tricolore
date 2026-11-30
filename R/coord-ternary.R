@@ -193,9 +193,10 @@ CoordTernary <- ggproto(
       invalid <- invalid + xy$invalid
     }
     if (all(c("xend", "yend") %in% names(data))) {
-      xy <- ternary_project(data$xend, data$yend, NULL, lower)
+      xy <- ternary_project(data$xend, data$yend, data$zend, lower)
       data$xend <- xy$x
       data$yend <- xy$y
+      invalid <- invalid + xy$invalid
     }
     if (invalid > 0) {
       cli::cli_warn(
@@ -333,7 +334,11 @@ ternary_project <- function(x, y, z, lower) {
   ok <- rowSums(!is.finite(P)) == 0
   ok[ok] <- rowSums(P[ok, , drop = FALSE] < -ternary_tol) == 0
   P[ok, ] <- pmax(P[ok, ], 0)
-  P[!ok, ] <- NA_real_
+  in_bounds <- ok
+  in_bounds[ok] <- rowSums(
+    t(t(P[ok, , drop = FALSE]) < lower - ternary_tol)
+  ) == 0
+  P[!in_bounds, ] <- NA_real_
   xy <- ternary_npc(P, lower)
   xy$invalid <- sum(!ok)
   xy

@@ -13,6 +13,13 @@
 LayoutTernary <- ggproto(
   "LayoutTernary",
   Layout,
+  finish_data = function(self, data) {
+    data <- ggproto_parent(Layout, self)$finish_data(data)
+    if (inherits(self$coord, "CoordTernary")) {
+      data <- lapply(data, prepare_ternary_layer_data)
+    }
+    data
+  },
   render = function(self, panels, data, theme, labels) {
     if (inherits(self$coord, "CoordTernary")) {
       titles <- list(
@@ -28,6 +35,57 @@ LayoutTernary <- ggproto(
     ggproto_parent(Layout, self)$render(panels, data, theme, labels)
   }
 )
+
+# GeomRect (and GeomTile) and GeomSegment expand their bounds/endpoints into
+# x and y rows inside draw_panel() while duplicating any mapped z column across
+# all corners/endpoints. Close center/start coordinates and drop z beforehand so
+# each corner/endpoint derives z = 1 - x - y on the simplex.
+prepare_ternary_layer_data <- function(d) {
+  if (nrow(d) == 0) {
+    return(d)
+  }
+  if (all(c("xmin", "xmax", "ymin", "ymax") %in% names(d))) {
+    if (
+      all(c("x", "y", "z") %in% names(d)) &&
+        isTRUE(all.equal((d$xmin + d$xmax) / 2, d$x)) &&
+        isTRUE(all.equal((d$ymin + d$ymax) / 2, d$y))
+    ) {
+      half_w <- (d$xmax - d$xmin) / 2
+      half_h <- (d$ymax - d$ymin) / 2
+      xy <- close_ternary_xy(d$x, d$y, d$z)
+      d$x <- xy$x
+      d$y <- xy$y
+      d$xmin <- d$x - half_w
+      d$xmax <- d$x + half_w
+      d$ymin <- d$y - half_h
+      d$ymax <- d$y + half_h
+    }
+    d$z <- NULL
+  }
+  if (all(c("x", "y", "xend", "yend") %in% names(d))) {
+    if ("z" %in% names(d)) {
+      xy <- close_ternary_xy(d$x, d$y, d$z)
+      d$x <- xy$x
+      d$y <- xy$y
+      d$z <- NULL
+    }
+    if ("zend" %in% names(d)) {
+      xy <- close_ternary_xy(d$xend, d$yend, d$zend)
+      d$xend <- xy$x
+      d$yend <- xy$y
+      d$zend <- NULL
+    }
+  }
+  d
+}
+
+close_ternary_xy <- function(x, y, z) {
+  s <- x + y + z
+  bad <- !is.finite(s) | s <= 0 |
+    x < -ternary_tol | y < -ternary_tol | z < -ternary_tol
+  s[bad] <- NA_real_
+  list(x = x / s, y = y / s)
+}
 
 update_ggplot_external <- S7::new_external_generic(
   "ggplot2",

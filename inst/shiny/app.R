@@ -148,6 +148,7 @@ server <- function(input, output, session) {
       theme(
         plot.background = element_blank(),
         plot.subtitle = element_text(size = 8),
+        plot.title.position = 'plot',
         panel.background = element_blank()
       )
 
